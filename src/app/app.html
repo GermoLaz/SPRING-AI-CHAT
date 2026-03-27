@@ -1,0 +1,79 @@
+<div class="chat-wrapper">
+  <header class="chat-header">
+    <div class="header-content">
+      <span class="ai-icon">✦</span>
+      <h1>Spring AI Chat</h1>
+    </div>
+    <p class="header-subtitle">Powered by Spring AI · localhost:8081</p>
+  </header>
+
+  <main class="messages-container" #messagesContainer>
+    @if (messages().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">💬</span>
+        <p>Envía un mensaje para comenzar la conversación</p>
+      </div>
+    }
+
+    @for (msg of messages(); track msg.id) {
+      <div class="message" [class]="'message--' + msg.role">
+        <div class="message__bubble">
+          <p class="message__content">{{ msg.content }}</p>
+          <span class="message__time">{{ msg.timestamp | date: 'HH:mm' }}</span>
+        </div>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div class="message message--assistant">
+        <div class="message__bubble message__bubble--loading">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    }
+  </main>
+
+  <footer class="chat-input-area">
+    <div
+      class="input-wrapper"
+      [class.input-wrapper--error]="messageControl.invalid && messageControl.dirty"
+    >
+      <textarea
+        [formControl]="messageControl"
+        (keydown)="onKeyDown($event)"
+        placeholder="Escribe un mensaje… (Enter para enviar, Shift+Enter para nueva línea)"
+        rows="1"
+        class="chat-textarea"
+      ></textarea>
+      <button
+        class="send-btn"
+        (click)="sendMessage()"
+        [disabled]="messageControl.invalid || isLoading()"
+        aria-label="Enviar mensaje"
+      >
+        @if (isLoading()) {
+          <span class="send-btn__spinner"></span>
+        } @else {
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        }
+      </button>
+    </div>
+
+    @if (messageControl.hasError('maxlength') && messageControl.dirty) {
+      <p class="input-error">El mensaje no puede superar los 2000 caracteres.</p>
+    }
+  </footer>
+</div>
+
